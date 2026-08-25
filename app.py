@@ -9,25 +9,25 @@ def get_vid(q):
         url = f"https://www.youtube.com/results?search_query={enc}"
         req = urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
         data = urllib.request.urlopen(req,timeout=5).read().decode()
-        ids = re.findall(r"\"videoId\":"([^\"]+)\"",data)
+        ids = re.findall(r"\"videoId\":\"([^\"]+)\"", data)
         return ids[0] if ids else None
     except Exception:
         return None
 
-@app.route("/",methods=["Get"])
+@app.route("/",methods=["GET"])
 def home():
     return render_template("index.html")
 
 @app.route("/agent",methods=["POST"])
 def ai_agent_router():
-    d = request.get_json(slient=True)
+    d = request.get_json(silent=True)
     if not d or ("command" not in d and "text_command" not in d):
-        abort(400)
-        
+        abort(400)  
+
     cmd_raw = d.get("command") or d.get("text_command")
     cmd = cmd_raw.strip().lower()
-    
-    if("youtube" in cmd:
+
+    if "youtube" in cmd:
         q = cmd
         patterns = [
             "open youtube and search",
@@ -39,4 +39,4 @@ def ai_agent_router():
         ]
         for p in patterns:
             q = q.replace(p,"")
-        
+        q = q.strip()
